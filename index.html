@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مصاريفي | Masarify</title>
+  <meta name="description" content="مصاريفي - تطبيق بسيط وخصوصي لتسجيل المصاريف ومتابعة الميزانية والفواتير بدون إنترنت.">
+  <meta name="theme-color" content="#1f8f72">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6fbf8; --bg2:#edf8f3; --surface:#ffffff; --surface2:#f8fcfa;
+      --text:#16312b; --muted:#5f746d; --primary:#1f8f72; --primary2:#166e58;
+      --primary-soft:#e8f6f1; --line:#dbe9e3; --shadow:0 18px 50px rgba(22,49,43,.08);
+      --shadow-sm:0 8px 24px rgba(22,49,43,.05); --radius:26px;
+      --nav-bg:rgba(246,251,248,.86);
+      --hero-glow1:rgba(31,143,114,.13);
+      --hero-glow2:rgba(42,165,133,.10);
+      --visual-from:#ffffff; --visual-to:#f2faf6;
+      --badge-bg:#ffffff;
+    }
+    html[data-theme="dark"]{
+      --bg:#0f1917; --bg2:#12211d; --surface:#162522; --surface2:#182a26;
+      --text:#e8f3ef; --muted:#a7bfb7; --primary:#3fc79f; --primary2:#7be0c2;
+      --primary-soft:#1a332d; --line:#27423b; --shadow:0 18px 50px rgba(0,0,0,.28);
+      --shadow-sm:0 8px 24px rgba(0,0,0,.2);
+      --nav-bg:rgba(15,25,23,.86);
+      --hero-glow1:rgba(63,199,159,.12);
+      --hero-glow2:rgba(42,165,133,.08);
+      --visual-from:#182a26; --visual-to:#132320;
+      --badge-bg:#1a2d29;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; color:var(--text); background:
+      radial-gradient(ellipse 700px 400px at 10% -5%, var(--hero-glow1), transparent 60%),
+      radial-gradient(ellipse 500px 300px at 90% 10%, var(--hero-glow2), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg) 38%,var(--bg2));
+      font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif; line-height:1.75; overflow-x:hidden;
+      transition:background .25s ease, color .25s ease;
+    }
+    body.en{font-family:"Inter","Segoe UI",Tahoma,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{width:min(1140px,calc(100% - 40px));margin:auto}
+    .nav{position:sticky;top:0;z-index:40;background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transition:background .25s ease,border-color .25s ease}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem}
+    .brand-logo{height:52px;width:auto;max-width:min(240px,52vw);object-fit:contain;filter:drop-shadow(0 8px 18px rgba(31,143,114,.18));transition:transform .2s ease}
+    .brand:hover .brand-logo{transform:scale(1.02)}
+    .brand-name{display:none}
+    .nav-links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;color:var(--muted);font-weight:700;font-size:.95rem}
+    .nav-links a:hover{color:var(--primary)}
+    .lang-btn,.theme-btn{
+      border:1px solid var(--line); background:var(--surface); color:var(--primary2); padding:9px 14px; border-radius:12px;
+      font:inherit; font-weight:800; font-size:.88rem; cursor:pointer; transition:.2s ease;
+    }
+    .lang-btn:hover,.theme-btn:hover{background:var(--primary-soft);transform:translateY(-1px)}
+    .theme-btn{min-width:44px;padding:9px 12px;font-size:1rem;line-height:1}
+    .hero{padding:64px 0 28px;position:relative}
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;background:var(--primary-soft);color:var(--primary2);
+      padding:9px 16px;border-radius:999px;font-weight:800;font-size:.9rem;border:1px solid var(--line);
+      box-shadow:0 4px 12px rgba(31,143,114,.06);
+    }
+    .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#3cc79f;box-shadow:0 0 0 5px rgba(60,199,159,.14);animation:pulse 2.2s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 4px rgba(60,199,159,.14)}70%{box-shadow:0 0 0 10px rgba(60,199,159,0)}100%{box-shadow:0 0 0 4px rgba(60,199,159,0)}}
+    h1{margin:18px 0 16px;font-size:clamp(2rem,5.2vw,3.8rem);line-height:1.2;letter-spacing:-.03em}
+    h1 .accent{color:var(--primary)}
+    .lead{color:var(--muted);font-size:1.1rem;max-width:680px;margin:0}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 24px;border-radius:16px;
+      font-weight:800;border:1px solid transparent;transition:transform .2s ease, box-shadow .2s ease, background .2s ease; cursor:pointer;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:linear-gradient(135deg,var(--primary),#2aa585);color:#fff;box-shadow:0 12px 28px rgba(31,143,114,.24)}
+    .btn-primary:hover{box-shadow:0 16px 34px rgba(31,143,114,.3)}
+    .btn-soft{background:var(--surface);border-color:var(--line);color:var(--primary2);box-shadow:0 4px 10px rgba(22,49,43,.03)}
+    .btn-soft:hover{background:var(--primary-soft)}
+    .hero-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+    .point{
+      background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:10px 14px;border-radius:14px;
+      font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;
+    }
+    .point svg{width:16px;height:16px;color:var(--primary);flex:0 0 auto}
+    .hero-visual{position:relative}
+    .visual-card{
+      background:linear-gradient(180deg,var(--visual-from),var(--visual-to));border:1px solid var(--line);border-radius:34px;padding:18px;
+      box-shadow:var(--shadow); position:relative; transform:perspective(1000px) rotateY(-2deg); transition:transform .4s ease, background .25s ease;
+    }
+    .visual-card:hover{transform:perspective(1000px) rotateY(0deg) translateY(-4px)}
+    .visual-card img{width:100%;border-radius:22px}
+    .visual-caption{margin-top:14px;color:var(--muted);font-size:.95rem;text-align:center;font-weight:600}
+    .float-badge{
+      position:absolute; background:var(--badge-bg); border:1px solid var(--line); border-radius:18px; padding:12px 16px;
+      box-shadow:var(--shadow-sm); font-weight:800; font-size:.88rem; color:var(--text);
+      display:flex;align-items:center;gap:10px; animation:float 5s ease-in-out infinite; z-index:2;
+    }
+    .float-badge .mini{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary2)}
+    .badge-a{top:-10px;inset-inline-start:-10px}
+    .badge-b{bottom:40px;inset-inline-end:-8px;animation-delay:1.2s}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    section{padding:42px 0}
+    .section-head{margin-bottom:24px;max-width:760px}
+    .section-kicker{color:var(--primary);font-weight:800;font-size:.9rem;margin-bottom:8px;display:block}
+    .section-head h2{margin:0 0 10px;font-size:clamp(1.65rem,3.5vw,2.5rem);line-height:1.25;letter-spacing:-.02em}
+    .section-head p{margin:0;color:var(--muted);font-size:1.03rem}
+    .grid{display:grid;gap:18px}
+    .features{grid-template-columns:repeat(4,1fr)}
+    .card{
+      background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+      box-shadow:var(--shadow-sm); transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:color-mix(in srgb, var(--primary) 25%, var(--line))}
+    .icon{
+      width:52px;height:52px;border-radius:17px;background:linear-gradient(180deg,var(--primary-soft),color-mix(in srgb,var(--primary-soft) 70%,var(--surface)));color:var(--primary2);
+      display:grid;place-items:center;margin-bottom:16px;border:1px solid var(--line);font-size:1.35rem;
+    }
+    .card h3{margin:0 0 8px;font-size:1.08rem}
+    .card p{margin:0;color:var(--muted);font-size:.96rem}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .list{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+    .list li{display:flex;gap:12px;align-items:flex-start;color:var(--muted)}
+    .check{
+      flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:var(--primary-soft);color:var(--primary2);
+      display:grid;place-items:center;font-weight:900;border:1px solid var(--line);margin-top:2px;
+    }
+    .check svg{width:16px;height:16px}
+    .panel-title{margin:0 0 16px;font-size:1.2rem}
+    .privacy-band{
+      background:linear-gradient(135deg,#1a7f66 0%,#2aa585 55%,#4bb99a 100%); color:#fff; border-radius:34px; padding:34px;
+      display:flex;align-items:center;justify-content:space-between;gap:24px; box-shadow:0 20px 42px rgba(31,143,114,.24);
+      position:relative; overflow:hidden;
+    }
+    .privacy-band::before{
+      content:""; position:absolute; width:260px;height:260px; border-radius:50%; background:rgba(255,255,255,.08);
+      top:-100px; inset-inline-end:-40px;
+    }
+    .privacy-band h2{margin:0 0 8px;font-size:clamp(1.4rem,3vw,2rem);line-height:1.3}
+    .privacy-band p{margin:0;color:rgba(255,255,255,.92);max-width:760px}
+    .privacy-band .btn{background:#fff;color:var(--primary2);box-shadow:0 10px 24px rgba(0,0,0,.08);white-space:nowrap}
+    .privacy-band .btn:hover{background:#f7fffc}
+    .faq{grid-template-columns:1fr 1fr}
+    details{
+      background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px; transition:.25s ease;
+    }
+    details[open]{box-shadow:var(--shadow-sm);border-color:color-mix(in srgb, var(--primary) 25%, var(--line))}
+    summary{cursor:pointer;font-weight:800;color:var(--text);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:"+";width:30px;height:30px;border-radius:10px;background:var(--primary-soft);color:var(--primary2);display:grid;place-items:center;flex:0 0 auto;font-size:1.1rem}
+    details[open] summary::after{content:"–"}
+    details p{margin:12px 0 0;color:var(--muted);padding-inline-end:10px}
+    .cta{padding:40px 0 62px}
+    .cta-box{
+      background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:36px;padding:40px 24px;
+      box-shadow:var(--shadow); text-align:center; position:relative; overflow:hidden;
+    }
+    .cta-box h2{margin:0 0 10px;font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.25}
+    .cta-box p{margin:0 0 22px;color:var(--muted);font-size:1.03rem}
+    footer{padding:24px 0 40px;color:var(--muted);border-top:1px solid var(--line)}
+    .footer-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+    .footer-brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text)}
+    .footer-brand img{width:34px;height:34px;border-radius:11px}
+    .footer-links{display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
+    .footer-links a:hover{color:var(--primary)}
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease, transform .7s ease}
+    .reveal.show{opacity:1;transform:translateY(0)}
+    .delay-1{transition-delay:.1s}.delay-2{transition-delay:.2s}.delay-3{transition-delay:.3s}
+    @media (max-width: 980px){
+      .hero-grid,.split,.features,.faq{grid-template-columns:1fr}
+      .hero{padding-top:38px}
+      .visual-card{transform:none}
+      .badge-a{inset-inline-start:6px;top:-8px}
+      .badge-b{inset-inline-end:6px}
+    }
+    @media (max-width: 640px){
+      .container{width:min(1140px,calc(100% - 28px))}
+      .nav-inner{flex-direction:column;align-items:flex-start}
+      .btn{width:100%}
+      .hero-actions{flex-direction:column}
+      .privacy-band{flex-direction:column;align-items:flex-start}
+      .float-badge{display:none}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+      .reveal{opacity:1;transform:none}
+    }
+
+    /* scroll progress */
+    .scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;background:transparent}
+    .scroll-progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--primary),#6ee7c8,#2aa585);box-shadow:0 0 18px rgba(31,143,114,.45);transition:width .08s linear}
+
+    /* ambient blobs */
+    .bg-blobs{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+    .blob{position:absolute;border-radius:50%;filter:blur(10px);opacity:.55;mix-blend-mode:normal;animation:blobFloat 14s ease-in-out infinite}
+    .blob.b1{width:320px;height:320px;top:8%;inset-inline-start:-60px;background:radial-gradient(circle at 30% 30%, rgba(63,199,159,.35), rgba(63,199,159,0));}
+    .blob.b2{width:260px;height:260px;top:45%;inset-inline-end:-40px;background:radial-gradient(circle at 30% 30%, rgba(42,165,133,.28), rgba(42,165,133,0));animation-duration:16s;animation-delay:-4s}
+    .blob.b3{width:220px;height:220px;bottom:8%;inset-inline-start:20%;background:radial-gradient(circle at 30% 30%, rgba(111,231,200,.22), rgba(111,231,200,0));animation-duration:18s;animation-delay:-8s}
+    @keyframes blobFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(20px,-25px,0) scale(1.05)}66%{transform:translate3d(-15px,18px,0) scale(.96)}}
+
+    /* hero staged entrance */
+    .hero-copy > *{opacity:0;transform:translateY(22px);animation:heroIn .8s cubic-bezier(.2,.8,.2,1) forwards}
+    .hero-copy > :nth-child(1){animation-delay:.05s}
+    .hero-copy > :nth-child(2){animation-delay:.16s}
+    .hero-copy > :nth-child(3){animation-delay:.28s}
+    .hero-copy > :nth-child(4){animation-delay:.40s}
+    .hero-copy > :nth-child(5){animation-delay:.52s}
+    @keyframes heroIn{to{opacity:1;transform:translateY(0)}}
+
+    /* button shine */
+    .btn-primary{position:relative;overflow:hidden}
+    .btn-primary::after{content:"";position:absolute;top:-50%;inset-inline-start:-30%;width:40%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:inset-inline-start .6s ease}
+    .btn-primary:hover::after{inset-inline-start:120%}
+
+    /* ripple */
+    .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.35);animation:ripple .6s ease-out;pointer-events:none}
+    @keyframes ripple{to{transform:scale(4);opacity:0}}
+
+    /* card glow */
+    .card{position:relative;overflow:hidden}
+    .card::before{content:"";position:absolute;inset:-1px;background:radial-gradient(240px circle at var(--mx,50%) var(--my,20%), rgba(63,199,159,.16), transparent 45%);opacity:0;transition:opacity .25s ease;pointer-events:none}
+    .card:hover::before{opacity:1}
+    .icon{transition:transform .28s ease}
+    .card:hover .icon{transform:translateY(-4px) scale(1.06) rotate(-4deg)}
+
+    /* nav scrolled */
+    .nav.scrolled{box-shadow:0 10px 30px rgba(22,49,43,.08)}
+    html[data-theme="dark"] .nav.scrolled{box-shadow:0 10px 30px rgba(0,0,0,.28)}
+
+    /* stat strip */
+    .stats-strip{padding:8px 0 10px}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .stat{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 16px;text-align:center;box-shadow:var(--shadow-sm);transition:transform .25s ease}
+    .stat:hover{transform:translateY(-4px)}
+    .stat-num{font-size:1.45rem;font-weight:900;color:var(--primary);line-height:1.2;margin-bottom:6px}
+    .stat-label{color:var(--muted);font-weight:700;font-size:.9rem}
+
+    /* image tilt */
+    .visual-card{transform-style:preserve-3d;will-change:transform}
+    .visual-caption,.visual-card img{transform:translateZ(0)}
+
+    /* smooth anchors offset */
+    section[id]{scroll-margin-top:90px}
+
+    /* mobile tweaks */
+    @media (max-width: 980px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width: 640px){.stats-grid{grid-template-columns:1fr 1fr}.stat{padding:14px 10px}.stat-num{font-size:1.2rem}}
+    @media (prefers-reduced-motion: reduce){
+      .hero-copy > *{opacity:1 !important;transform:none !important;animation:none !important}
+      .blob,.btn-primary::after,.ripple{animation:none !important;transition:none !important}
+      .visual-card{transform:none !important}
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+  <div class="bg-blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Masarify home">
+        <img src="logo-nav.png" alt="Masarify logo" class="brand-logo">
+        <span data-i18n="brand" class="brand-name">مصاريفي</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features" data-i18n="navFeatures">المزايا</a>
+        <a href="#why" data-i18n="navWhy">ليه مصاريفي؟</a>
+        <a href="#privacy" data-i18n="navPrivacy">الخصوصية</a>
+        <a href="#faq" data-i18n="navFaq">أسئلة شائعة</a>
+        <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">English</button>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Dark/Light"><span id="themeIcon">☾</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">تطبيق مصاريف بسيط وخصوصي</span></span>
+          <h1 data-i18n="heroTitle">اعرف فلوسك راحت فين... <span class="accent">من غير تعقيد.</span></h1>
+          <p class="lead" data-i18n="heroLead"><strong>مصاريفي</strong> يساعدك تسجل مصاريفك اليومية، تتابع ميزانيتك، وتراجع فواتيرك السابقة بسهولة. كل ده بشكل واضح، سريع، ويعمل بدون إنترنت — وبياناتك تفضل على جهازك.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#features" data-i18n="ctaPrimary">اكتشف المزايا</a>
+            <a class="btn btn-soft" href="privacy-policy.html" data-i18n="ctaSecondary">سياسة الخصوصية</a>
+          </div>
+          <div class="hero-points">
+            <span class="point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg><span data-i18n="p1">بدون إنترنت</span></span>
+            <span class="point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg><span data-i18n="p2">عربي + English</span></span>
+            <span class="point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg><span data-i18n="p3">فاتح / داكن</span></span>
+            <span class="point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg><span data-i18n="p4">بياناتك على جهازك</span></span>
+          </div>
+        </div>
+        <div class="hero-visual reveal delay-2 show">
+          <div class="float-badge badge-a"><div class="mini">🔒</div><span data-i18n="badge1">خصوصية أولاً</span></div>
+          <div class="visual-card">
+            <img src="feature-graphic-ar.png" alt="Masarify app preview" id="heroImage">
+            <div class="visual-caption" data-i18n="caption">واجهة بسيطة تساعدك تركز على المهم: المصاريف والميزانية.</div>
+          </div>
+          <div class="float-badge badge-b"><div class="mini">📊</div><span data-i18n="badge2">متابعة واضحة</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div class="container">
+        <div class="stats-grid reveal">
+          <div class="stat"><div class="stat-num" data-count="100" data-suffix="%">0%</div><div class="stat-label" data-i18n="st1">أوفلاين</div></div>
+          <div class="stat"><div class="stat-num" data-count="0" data-suffix="">0</div><div class="stat-label" data-i18n="st2">إعلانات</div></div>
+          <div class="stat"><div class="stat-num" data-static="🔒">🔒</div><div class="stat-label" data-i18n="st3">خصوصية وقفل PIN</div></div>
+          <div class="stat"><div class="stat-num" data-static="AR/EN">AR/EN</div><div class="stat-label" data-i18n="st4">عربي + إنجليزي</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="featuresKicker">المزايا</span>
+          <h2 data-i18n="featuresTitle">كل اللي تحتاجه لمتابعة مصاريفك</h2>
+          <p data-i18n="featuresSub">أدوات بسيطة وعملية تساعدك تفهم صرفك وتتحكم في ميزانيتك بدون تعقيد.</p>
+        </div>
+        <div class="grid features">
+          <article class="card reveal delay-1"><div class="icon">💸</div><h3 data-i18n="f1t">تسجيل سريع للمصاريف</h3><p data-i18n="f1d">أضف الصنف والسعر في ثواني، وشوف الإجمالي يتحدث فورًا.</p></article>
+          <article class="card reveal delay-2"><div class="icon">🎯</div><h3 data-i18n="f2t">متابعة الميزانية</h3><p data-i18n="f2d">حدد ميزانية رحلة أو شهرية واعرف المتبقي قبل ما تتخطى الحد.</p></article>
+          <article class="card reveal delay-3"><div class="icon">🧾</div><h3 data-i18n="f3t">فواتير وسجل واضح</h3><p data-i18n="f3d">احفظ الفواتير وارجع لها بسهولة مع ملخص مرتب لكل فاتورة.</p></article>
+          <article class="card reveal delay-1"><div class="icon">📊</div><h3 data-i18n="f4t">إحصائيات ورسوم</h3><p data-i18n="f4d">شوف مصاريفك اليومية والشهرية برسوم بسيطة وواضحة.</p></article>
+          <article class="card reveal delay-2"><div class="icon">📄</div><h3 data-i18n="f5t">تصدير PDF</h3><p data-i18n="f5d">صدّر فاتورة أو تقرير شهري كملف PDF للمشاركة أو الحفظ.</p></article>
+          <article class="card reveal delay-3"><div class="icon">🔒</div><h3 data-i18n="f6t">قفل وخصوصية</h3><p data-i18n="f6d">فعّل قفل PIN داخل التطبيق مع حماية إضافية للبيانات.</p></article>
+          <article class="card reveal delay-1"><div class="icon">☁️</div><h3 data-i18n="f7t">نسخ احتياطي آمن</h3><p data-i18n="f7d">صدّر واستورد نسخة احتياطية مشفرة بكلمة مرور وقت ما تحتاج.</p></article>
+          <article class="card reveal delay-2"><div class="icon">🌙</div><h3 data-i18n="f8t">تجربة مريحة</h3><p data-i18n="f8d">يدعم العربية والإنجليزية، والوضع الفاتح والداكن، بتصميم هادي.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="whyKicker">ليه مصاريفي؟</span>
+          <h2 data-i18n="whyTitle">مصمم ليكون بسيط… ومفيد فعلًا</h2>
+          <p data-i18n="whySub">مش تطبيق معقد. ده مساعد يومي سريع يخليك متحكم في مصروفك.</p>
+        </div>
+        <div class="split">
+          <div class="card reveal delay-1">
+            <h3 class="panel-title" data-i18n="why1Title">تجربة استخدام خفيفة</h3>
+            <ul class="list">
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why1a">واجهة واضحة تخليك تسجل مصروفك بسرعة.</span></li>
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why1b">مناسب للمصاريف اليومية، الخروجات، أو ميزانية شهر كامل.</span></li>
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why1c">تنبيهات عند الاقتراب من حد الميزانية أو تجاوزه.</span></li>
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why1d">يدعم عملات مختلفة مع عرض واضح للإجماليات.</span></li>
+            </ul>
+          </div>
+          <div class="card reveal delay-2">
+            <h3 class="panel-title" data-i18n="why2Title">خصوصية من الأول</h3>
+            <ul class="list">
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why2a">يعمل بدون إنترنت ولا يحتاج إنشاء حساب.</span></li>
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why2b">مصاريفك وميزانيتك وفواتيرك بتتخزن محليًا على جهازك.</span></li>
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why2c">نسخة احتياطية اختيارية ومشفرة بكلمة مرور تحددها أنت.</span></li>
+              <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><span data-i18n="why2d">لا إعلانات ولا تتبع داخل التطبيق.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <div class="privacy-band reveal">
+          <div>
+            <h2 data-i18n="privacyTitle">خصوصيتك مش ميزة إضافية... دي الأساس.</h2>
+            <p data-i18n="privacySub">مصاريفي لا يجمع بياناتك ولا يرفعها إلى خوادم. أنت المتحكم في بياناتك، ومعاك خيار النسخ الاحتياطي والتصدير وقت ما تحب.</p>
+          </div>
+          <a class="btn" href="privacy-policy.html" data-i18n="privacyBtn">اقرأ سياسة الخصوصية</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="faqKicker">أسئلة شائعة</span>
+          <h2 data-i18n="faqTitle">إجابات سريعة قبل ما تبدأ</h2>
+          <p data-i18n="faqSub">أهم الأسئلة اللي ممكن تيجي في بالك عن مصاريفي.</p>
+        </div>
+        <div class="grid faq">
+          <details class="reveal delay-1"><summary data-i18n="q1">هل التطبيق يحتاج إنترنت؟</summary><p data-i18n="a1">لا. مصاريفي يعمل بدون اتصال بالإنترنت.</p></details>
+          <details class="reveal delay-2"><summary data-i18n="q2">هل بياناتي بتتبعت لأي مكان؟</summary><p data-i18n="a2">لا. بيانات المصاريف والميزانية والفواتير تُحفظ على جهازك.</p></details>
+          <details class="reveal delay-1"><summary data-i18n="q3">هل أقدر أعمل نسخة احتياطية؟</summary><p data-i18n="a3">نعم. تقدر تصدّر نسخة احتياطية مشفرة بكلمة مرور وتستوردها لاحقًا.</p></details>
+          <details class="reveal delay-2"><summary data-i18n="q4">هل فيه لغة إنجليزية ووضع داكن؟</summary><p data-i18n="a4">نعم. التطبيق يدعم العربية والإنجليزية، بالإضافة للوضع الفاتح والداكن.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-box reveal">
+          <h2 data-i18n="ctaTitle">ابدأ بتنظيم مصاريفك بطريقة أبسط</h2>
+          <p data-i18n="ctaSub">مصاريفي — متابعة الميزانية والمصاريف بوضوح، على جهازك فقط.</p>
+          <a class="btn btn-primary" href="#top" data-i18n="ctaTop">الرجوع للأعلى</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand"><img src="favicon.png" alt="" style="width:40px;height:40px;border-radius:12px;object-fit:contain"><span data-i18n="footerBrand">مصاريفي</span></div>
+      <div data-i18n="footerCopy">© 2026 مصاريفي (Masarify). كل الحقوق محفوظة.</div>
+      <div class="footer-links">
+        <a href="privacy-policy.html" data-i18n="footerPrivacy">سياسة الخصوصية</a>
+        <a href="mailto:ahmedrashad.cufe@gmail.com" data-i18n="footerContact">تواصل</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const dict = {
+        ar: {
+          pageTitle: 'مصاريفي | Masarify',
+          pageDesc: 'مصاريفي - تطبيق بسيط وخصوصي لتسجيل المصاريف ومتابعة الميزانية والفواتير بدون إنترنت.',
+          brand: 'مصاريفي', navFeatures: 'المزايا', navWhy: 'ليه مصاريفي؟', navPrivacy: 'الخصوصية', navFaq: 'أسئلة شائعة', langBtn: 'English',
+          eyebrow: 'تطبيق مصاريف بسيط وخصوصي',
+          heroTitle: 'اعرف فلوسك راحت فين... <span class="accent">من غير تعقيد.</span>',
+          heroLead: '<strong>مصاريفي</strong> يساعدك تسجل مصاريفك اليومية، تتابع ميزانيتك، وتراجع فواتيرك السابقة بسهولة. كل ده بشكل واضح، سريع، ويعمل بدون إنترنت — وبياناتك تفضل على جهازك.',
+          ctaPrimary: 'اكتشف المزايا', ctaSecondary: 'سياسة الخصوصية',
+          p1: 'بدون إنترنت', p2: 'عربي + English', p3: 'فاتح / داكن', p4: 'بياناتك على جهازك',
+          badge1: 'خصوصية أولاً', caption: 'واجهة بسيطة تساعدك تركز على المهم: المصاريف والميزانية.', badge2: 'متابعة واضحة',
+          featuresKicker: 'المزايا', featuresTitle: 'كل اللي تحتاجه لمتابعة مصاريفك', featuresSub: 'أدوات بسيطة وعملية تساعدك تفهم صرفك وتتحكم في ميزانيتك بدون تعقيد.',
+          f1t: 'تسجيل سريع للمصاريف', f1d: 'أضف الصنف والسعر في ثواني، وشوف الإجمالي يتحدث فورًا.',
+          f2t: 'متابعة الميزانية', f2d: 'حدد ميزانية رحلة أو شهرية واعرف المتبقي قبل ما تتخطى الحد.',
+          f3t: 'فواتير وسجل واضح', f3d: 'احفظ الفواتير وارجع لها بسهولة مع ملخص مرتب لكل فاتورة.',
+          f4t: 'إحصائيات ورسوم', f4d: 'شوف مصاريفك اليومية والشهرية برسوم بسيطة وواضحة.',
+          f5t: 'تصدير PDF', f5d: 'صدّر فاتورة أو تقرير شهري كملف PDF للمشاركة أو الحفظ.',
+          f6t: 'قفل وخصوصية', f6d: 'فعّل قفل PIN داخل التطبيق مع حماية إضافية للبيانات.',
+          f7t: 'نسخ احتياطي آمن', f7d: 'صدّر واستورد نسخة احتياطية مشفرة بكلمة مرور وقت ما تحتاج.',
+          f8t: 'تجربة مريحة', f8d: 'يدعم العربية والإنجليزية، والوضع الفاتح والداكن، بتصميم هادي.',
+          whyKicker: 'ليه مصاريفي؟', whyTitle: 'مصمم ليكون بسيط… ومفيد فعلًا', whySub: 'مش تطبيق معقد. ده مساعد يومي سريع يخليك متحكم في مصروفك.',
+          why1Title: 'تجربة استخدام خفيفة', why1a: 'واجهة واضحة تخليك تسجل مصروفك بسرعة.', why1b: 'مناسب للمصاريف اليومية، الخروجات، أو ميزانية شهر كامل.', why1c: 'تنبيهات عند الاقتراب من حد الميزانية أو تجاوزه.', why1d: 'يدعم عملات مختلفة مع عرض واضح للإجماليات.',
+          why2Title: 'خصوصية من الأول', why2a: 'يعمل بدون إنترنت ولا يحتاج إنشاء حساب.', why2b: 'مصاريفك وميزانيتك وفواتيرك بتتخزن محليًا على جهازك.', why2c: 'نسخة احتياطية اختيارية ومشفرة بكلمة مرور تحددها أنت.', why2d: 'لا إعلانات ولا تتبع داخل التطبيق.',
+          privacyTitle: 'خصوصيتك مش ميزة إضافية... دي الأساس.', privacySub: 'مصاريفي لا يجمع بياناتك ولا يرفعها إلى خوادم. أنت المتحكم في بياناتك، ومعاك خيار النسخ الاحتياطي والتصدير وقت ما تحب.', privacyBtn: 'اقرأ سياسة الخصوصية',
+          faqKicker: 'أسئلة شائعة', faqTitle: 'إجابات سريعة قبل ما تبدأ', faqSub: 'أهم الأسئلة اللي ممكن تيجي في بالك عن مصاريفي.',
+          q1: 'هل التطبيق يحتاج إنترنت؟', a1: 'لا. مصاريفي يعمل بدون اتصال بالإنترنت.',
+          q2: 'هل بياناتي بتتبعت لأي مكان؟', a2: 'لا. بيانات المصاريف والميزانية والفواتير تُحفظ على جهازك.',
+          q3: 'هل أقدر أعمل نسخة احتياطية؟', a3: 'نعم. تقدر تصدّر نسخة احتياطية مشفرة بكلمة مرور وتستوردها لاحقًا.',
+          q4: 'هل فيه لغة إنجليزية ووضع داكن؟', a4: 'نعم. التطبيق يدعم العربية والإنجليزية، بالإضافة للوضع الفاتح والداكن.',
+          st1: 'أوفلاين', st2: 'إعلانات', st3: 'خصوصية وقفل PIN', st4: 'عربي + إنجليزي',
+          ctaTitle: 'ابدأ بتنظيم مصاريفك بطريقة أبسط', ctaSub: 'مصاريفي — متابعة الميزانية والمصاريف بوضوح، على جهازك فقط.', ctaTop: 'الرجوع للأعلى',
+          footerBrand: 'مصاريفي', footerCopy: '© 2026 مصاريفي (Masarify). كل الحقوق محفوظة.', footerPrivacy: 'سياسة الخصوصية', footerContact: 'تواصل'
+        },
+        en: {
+          pageTitle: 'Masarify | Expense Tracker',
+          pageDesc: 'Masarify - a simple, private app to track expenses, budgets, and invoices offline.',
+          brand: 'Masarify', navFeatures: 'Features', navWhy: 'Why Masarify', navPrivacy: 'Privacy', navFaq: 'FAQ', langBtn: 'العربية',
+          eyebrow: 'Simple & private expense tracking',
+          heroTitle: 'Know where your money went... <span class="accent">without the clutter.</span>',
+          heroLead: '<strong>Masarify</strong> helps you log daily expenses, track your budget, and review past invoices with ease. Clear, fast, works offline — and your data stays on your device.',
+          ctaPrimary: 'Explore features', ctaSecondary: 'Privacy policy',
+          p1: 'Works offline', p2: 'Arabic + English', p3: 'Light / Dark', p4: 'Data stays on device',
+          badge1: 'Privacy first', caption: 'A clean interface that keeps the focus on what matters: spending and budget.', badge2: 'Clear tracking',
+          featuresKicker: 'Features', featuresTitle: 'Everything you need to track spending', featuresSub: 'Simple, practical tools that help you understand your spending and stay in control.',
+          f1t: 'Quick expense entry', f1d: 'Add an item and price in seconds and see totals update instantly.',
+          f2t: 'Budget tracking', f2d: 'Set a trip or monthly budget and know what’s left before you go over.',
+          f3t: 'Invoices & history', f3d: 'Save invoices and revisit them anytime with a clear summary.',
+          f4t: 'Stats & charts', f4d: 'See daily and monthly spending with simple, readable charts.',
+          f5t: 'PDF export', f5d: 'Export an invoice or monthly report as a PDF to share or keep.',
+          f6t: 'Lock & privacy', f6d: 'Enable in-app PIN lock with extra protection for your data.',
+          f7t: 'Secure backup', f7d: 'Export and import a password-encrypted backup whenever you need.',
+          f8t: 'Comfortable experience', f8d: 'Arabic/English support, light/dark mode, and a calm design.',
+          whyKicker: 'Why Masarify', whyTitle: 'Built to be simple… and genuinely useful', whySub: 'Not a complicated finance app. A fast daily companion that keeps you in control.',
+          why1Title: 'Lightweight experience', why1a: 'A clear interface that lets you log expenses fast.', why1b: 'Great for daily spending, outings, or a full monthly budget.', why1c: 'Alerts when you get close to or exceed your budget limit.', why1d: 'Supports multiple currencies with clear totals.',
+          why2Title: 'Privacy from the start', why2a: 'Works offline and needs no account.', why2b: 'Expenses, budget, and invoices are stored locally on your device.', why2c: 'Optional backup encrypted with a password you choose.', why2d: 'No ads and no in-app tracking.',
+          privacyTitle: 'Your privacy isn’t an extra. It’s the foundation.', privacySub: 'Masarify does not collect your data or upload it to servers. You stay in control, with backup and export options whenever you want.', privacyBtn: 'Read privacy policy',
+          faqKicker: 'FAQ', faqTitle: 'Quick answers before you start', faqSub: 'The most common questions people have about Masarify.',
+          q1: 'Does the app need internet?', a1: 'No. Masarify works completely offline.',
+          q2: 'Is my data sent anywhere?', a2: 'No. Your expenses, budget, and invoices are stored on your device.',
+          q3: 'Can I make a backup?', a3: 'Yes. You can export a password-encrypted backup and restore it later.',
+          q4: 'Does it support English and dark mode?', a4: 'Yes. The app supports Arabic and English, plus light and dark mode.',
+          st1: 'Offline', st2: 'Ads', st3: 'Privacy & PIN lock', st4: 'Arabic + English',
+          ctaTitle: 'Start organizing your expenses the simple way', ctaSub: 'Masarify — clear budget and expense tracking, on your device only.', ctaTop: 'Back to top',
+          footerBrand: 'Masarify', footerCopy: '© 2026 Masarify. All rights reserved.', footerPrivacy: 'Privacy policy', footerContact: 'Contact'
+        }
+      };
+
+      const root = document.documentElement;
+      const body = document.body;
+      const btn = document.getElementById('langToggle');
+      const metaDesc = document.querySelector('meta[name="description"]');
+
+      function applyLang(lang) {
+        const d = dict[lang] || dict.ar;
+        const isAr = lang === 'ar';
+        root.lang = isAr ? 'ar' : 'en';
+        root.dir = isAr ? 'rtl' : 'ltr';
+        body.classList.toggle('en', !isAr);
+        document.title = d.pageTitle;
+        if (metaDesc) metaDesc.setAttribute('content', d.pageDesc);
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const k = el.getAttribute('data-i18n');
+          if (d[k] !== undefined) el.innerHTML = d[k];
+        });
+        btn.textContent = d.langBtn;
+        const themeBtnEl = document.getElementById('themeToggle');
+        if (themeBtnEl) { const darkNow = root.getAttribute('data-theme') === 'dark'; themeBtnEl.setAttribute('title', darkNow ? (isAr ? 'الوضع الفاتح' : 'Light mode') : (isAr ? 'الوضع الداكن' : 'Dark mode')); }
+        try { localStorage.setItem('masarify_lang', lang); } catch (e) {}
+      }
+
+      let lang = 'ar';
+      try { lang = localStorage.getItem('masarify_lang') || 'ar'; } catch (e) { lang = 'ar'; }
+      applyLang(lang);
+      btn.addEventListener('click', function () {
+        lang = (lang === 'ar') ? 'en' : 'ar';
+        applyLang(lang);
+      });
+
+      // Theme toggle
+      const themeBtn = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      function applyTheme(theme) {
+        const dark = theme === 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        if (themeIcon) themeIcon.textContent = dark ? '☀' : '☾';
+        if (themeBtn) themeBtn.setAttribute('title', dark ? (lang === 'ar' ? 'الوضع الفاتح' : 'Light mode') : (lang === 'ar' ? 'الوضع الداكن' : 'Dark mode'));
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0f1917' : '#1f8f72');
+        try { localStorage.setItem('masarify_theme', theme); } catch (e) {}
+      }
+      let theme = 'light';
+      try {
+        theme = localStorage.getItem('masarify_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) { theme = 'light'; }
+      applyTheme(theme);
+      if (themeBtn) themeBtn.addEventListener('click', function () { theme = (theme === 'dark') ? 'light' : 'dark'; applyTheme(theme); });
+
+      const observer = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('show');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }) : null;
+
+      document.querySelectorAll('.reveal').forEach(function (el) {
+        if (observer) observer.observe(el); else el.classList.add('show');
+      });
+
+      // Scroll progress + nav shadow
+      const progress = document.getElementById('scrollProgress');
+      const nav = document.querySelector('.nav');
+      function onScroll() {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+        if (progress) progress.style.width = pct + '%';
+        if (nav) nav.classList.toggle('scrolled', h.scrollTop > 8);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Button ripple
+      document.querySelectorAll('.btn').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const rect = b.getBoundingClientRect();
+          const r = document.createElement('span');
+          const size = Math.max(rect.width, rect.height);
+          r.className = 'ripple';
+          r.style.width = r.style.height = size + 'px';
+          r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          b.appendChild(r);
+          setTimeout(function(){ r.remove(); }, 650);
+        });
+      });
+
+      // Card pointer glow
+      document.querySelectorAll('.card').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100) + '%');
+          card.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
+        });
+      });
+
+      // Animated counters
+      function animateCount(el) {
+        const target = Number(el.getAttribute('data-count') || '0');
+        const suffix = el.getAttribute('data-suffix') || '';
+        const duration = 1200;
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const val = Math.round(target * eased);
+          el.textContent = val + suffix;
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+      const countObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (entry.isIntersecting) {
+            entry.target.querySelectorAll('[data-count]').forEach(function(el){
+              if (!el.dataset.done) { el.dataset.done = '1'; animateCount(el); }
+            });
+            countObserver.unobserve(entry.target);
+          }
+        });
+      }, {threshold:0.35}) : null;
+      document.querySelectorAll('.stats-grid').forEach(function(el){ if(countObserver) countObserver.observe(el); else el.querySelectorAll('[data-count]').forEach(animateCount); });
+
+      // Hero image tilt (desktop, no reduced motion)
+      const visual = document.querySelector('.visual-card');
+      const heroVisual = document.querySelector('.hero-visual');
+      const canTilt = window.matchMedia && window.matchMedia('(pointer:fine)').matches && !(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (visual && heroVisual && canTilt) {
+        heroVisual.addEventListener('mousemove', function(e){
+          const r = heroVisual.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          visual.style.transform = 'perspective(1000px) rotateY(' + (x * 8) + 'deg) rotateX(' + (-y * 8) + 'deg) translateY(-4px)';
+        });
+        heroVisual.addEventListener('mouseleave', function(){ visual.style.transform = ''; });
+      }
+    })();
+  </script>
+</body>
+</html>
